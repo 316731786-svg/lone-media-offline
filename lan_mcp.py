@@ -19,7 +19,12 @@ WRITE = {
 
 
 def tools():
-    return READ | WRITE if os.getenv("LONE_WRITE") == "1" else READ
+    if os.getenv("LONE_WRITE") != "1":
+        return READ
+    # 极影视可能向云端提交文件信息，单独隔离分类创建。
+    if os.getenv("LONE_ALLOW_CLOUD_MATCH") != "1":
+        return {k: v for k, v in (READ | WRITE).items() if k != "video_create"}
+    return READ | WRITE
 
 
 def definitions():

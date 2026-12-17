@@ -28,9 +28,12 @@ class Limits(unittest.TestCase):
             m.validate("nas_list", dict(folder="电影/动画"))
 
     def test_write(self):
-        with patch.dict(os.environ, LONE_WRITE="1"):
+        with patch.dict(os.environ, LONE_WRITE="1", LONE_ALLOW_CLOUD_MATCH="0"):
             m.validate("nas_move", dict(source="电影/示例", target="电视剧"))
-            m.validate("video_create", dict(name="测试", folder="电影"))
+            with self.assertRaises(ValueError):
+                m.validate("video_create", dict(name="测试", folder="电影"))
+            with patch.dict(os.environ, LONE_ALLOW_CLOUD_MATCH="1"):
+                m.validate("video_create", dict(name="测试", folder="电影"))
             for name, args in [("nas_move",dict(source="a",target="a/b")),
                                ("nas_mkdir",dict(folder="/",name="a/b")),
                                ("video_classes",dict(url="bad")),("delete",{})]:
